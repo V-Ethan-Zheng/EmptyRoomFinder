@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fa">
+  <title>空教室 · EmptyRoomFinder</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell header-content">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span>EmptyRoomFinder</span>
+      </div>
+      <button class="text-button" id="open-data" type="button" disabled>课表数据</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div class="intro">
+      <p class="location" id="location-label">通用教学楼空教室查询</p>
+      <h1>找一间空教室</h1>
+      <p class="intro-copy">选好自习时间，查看整段时间都没有排课的教室。</p>
+      <p class="snapshot-note" id="snapshot-note" hidden></p>
+    </div>
+    <noscript><p class="result-status error">请在支持运行网页脚本的浏览器里打开查询页面。</p></noscript>
+
+    <div class="workspace">
+      <aside class="panel filter-panel" aria-labelledby="filter-heading">
+        <h2 id="filter-heading">查询时段</h2>
+        <form id="query-form">
+          <fieldset id="query-fields" disabled>
+            <div class="mode-switch" role="group" aria-label="查询方式">
+              <button id="date-mode" aria-pressed="true" type="button">日期时间</button>
+              <button id="week-mode" aria-pressed="false" type="button">教学周 · 节次</button>
+            </div>
+
+            <div class="fields" id="date-fields">
+              <label class="field">日期<input id="query-date" type="date" required></label>
+              <div class="pair">
+                <label class="field">开始时间<input id="start-time" type="time" value="14:00" required></label>
+                <label class="field">离开时间<input id="end-time" type="time" value="15:35" required></label>
+              </div>
+              <div class="presets" role="group" aria-label="预设时段">
+                <button type="button" data-preset="0">上午</button>
+                <button type="button" data-preset="1">下午</button>
+                <button type="button" data-preset="2">晚上</button>
+              </div>
+            </div>
+
+            <div class="fields" id="week-fields" hidden>
+              <div class="pair">
+                <label class="field">教学周<select id="query-week"></select></label>
+                <label class="field">星期<select id="query-weekday"></select></label>
+              </div>
+              <div class="pair">
+                <label class="field">起始节次<select id="first-period"></select></label>
+                <label class="field">结束节次<select id="last-period"></select></label>
+              </div>
+            </div>
+
+            <p class="selection-note" id="selection-note"></p>
+            <button class="primary-button" type="submit">查询空教室</button>
+          </fieldset>
+        </form>
+        <div class="term-note">
+          <span id="term-name">正在读取课表</span>
+          <span id="term-dates"></span>
+        </div>
+      </aside>
+
+      <section class="results" aria-labelledby="results-heading">
+        <div class="results-header">
+          <div>
+            <h2 id="results-heading" tabindex="-1">查询结果</h2>
+            <p id="results-date">正在读取课表…</p>
+          </div>
+          <button class="text-button results-toggle" id="toggle-occupied" type="button" aria-pressed="false" hidden>显示占用教室</button>
+        </div>
+        <div id="result-status" class="result-status" role="status" aria-live="polite"></div>
+        <div id="result-cards" class="cards"></div>
+        <p class="scope-note" id="scope-note" hidden>结果根据已导入的班级课表计算。</p>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="room-dialog" aria-labelledby="room-heading">
+    <div class="dialog-header">
+      <div><p id="room-date"></p><h2 id="room-heading"></h2></div>
+      <form method="dialog"><button class="text-button" type="submit">关闭</button></form>
+    </div>
+    <div id="room-schedule" class="dialog-body"></div>
+  </dialog>
+
+  <dialog id="data-dialog" aria-labelledby="data-heading">
+    <div class="dialog-header">
+      <h2 id="data-heading">课表数据</h2>
+      <form method="dialog"><button class="text-button" type="submit">关闭</button></form>
+    </div>
+    <div class="dialog-body">
+      <div class="data-summary">
+        <div><p id="data-count"></p><span id="data-timestamp"></span></div>
+        <div class="data-actions" id="data-actions" hidden>
+          <button class="text-button" type="button" id="reload-data">重新读取课表</button>
+          <a class="text-button" href="/mobile.html" download>下载手机离线页</a>
+        </div>
+      </div>
+      <section class="mobile-access" id="mobile-access" aria-labelledby="mobile-access-heading" hidden>
+        <h3 id="mobile-access-heading">手机访问地址</h3>
+        <p>手机和电脑连接同一网络后，在手机浏览器输入下方地址。若首个地址无法访问，请尝试列表中的其他 192.168.* 地址。</p>
+        <ul id="mobile-urls"></ul>
+      </section>
+      <p id="reload-status" role="status"></p>
+      <ul id="import-issues" class="import-issues" hidden></ul>
+      <details open>
+        <summary>节次时间（北京时间）</summary>
+        <dl id="period-list" class="period-list"></dl>
+      </details>
+      <details id="source-details" hidden>
+        <summary>班级课表清单</summary>
+        <ul id="source-list" class="source-list"></ul>
+      </details>
+    </div>
+  </dialog>
+
+  <script src="/app.js"></script>
+</body>
+</html>
